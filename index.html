@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Photo Print - 3x4cm in 10x14cm Area</title>
+    
+    <!-- Cache busting to force fresh script loading -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Libraries with fallbacks -->
+    <script>
+        // Fallback loading for jsPDF
+        function loadJSPDF() {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                script.onload = resolve;
+                script.onerror = () => {
+                    // Fallback to older version
+                    const fallbackScript = document.createElement('script');
+                    fallbackScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js';
+                    fallbackScript.onload = resolve;
+                    fallbackScript.onerror = reject;
+                    document.head.appendChild(fallbackScript);
+                };
+                document.head.appendChild(script);
+            });
+        }
+        
+        // Fallback loading for Cropper.js
+        function loadCropper() {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js';
+                script.onload = resolve;
+                script.onerror = () => {
+                    // Fallback to older version
+                    const fallbackScript = document.createElement('script');
+                    fallbackScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js';
+                    fallbackScript.onload = resolve;
+                    fallbackScript.onerror = reject;
+                    document.head.appendChild(fallbackScript);
+                };
+                document.head.appendChild(script);
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <link rel="stylesheet" href="style.css?v=22">
+    <!-- Backend scripts (technical implementation) -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="final-upload.js?v=4"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Photo Print Generator</h1>
+            <p>Upload photos, crop to 3cm x 3.5cm, arrange in 10cm x 14.5cm area</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-options">
+                <button id="cameraBtn" class="btn primary">📷 Capture Photo</button>
+                <button id="uploadBtn" class="btn secondary">📁 Upload Photo</button>
+                <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+            </div>
+
+            <div id="cameraSection" style="display: none;">
+                <video id="video" autoplay></video>
+                <button id="captureBtn" class="btn success">📸 Capture</button>
+                <button id="cancelCameraBtn" class="btn danger">✖ Cancel</button>
+            </div>
+        </div>
+
+        <div id="settingsSection" style="display: none;">
+            <h2>Print Settings</h2>
+            <div class="settings-controls">
+                <div class="setting-item">
+                    <label>Print Area: <strong>10cm x 14cm</strong> (upper center, no border)</label>
+                    <span style="font-size: 0.85em; color: #666;">Photos: 3cm x 3.5cm, 5mm top margin, 1mm gaps</span>
+                </div>
+                <div class="setting-item">
+                    <label for="photoCount">Number of photos:</label>
+                    <select id="photoCount" class="setting-select">
+                        <option value="3">3 photos (1 row)</option>
+                        <option value="6" selected>6 photos (2 rows)</option>
+                        <option value="9">9 photos (3 rows)</option>
+                        <option value="12">12 photos (4 rows)</option>
+                    </select>
+                    <span style="font-size: 0.8em; color: #666;">Each person gets complete rows (3 photos per row)</span>
+                </div>
+                <div class="setting-item">
+                    <label>Current person: <span id="currentPhotoNum">1</span> of <span id="totalPhotos">1</span></label>
+                    <span style="font-size: 0.8em; color: #28a745;">You can upload/capture more photos anytime!</span>
+                </div>
+                <div class="setting-item" style="margin-top: 10px;">
+                    <button id="addMoreBtn" class="btn secondary" style="width: 100%; font-size: 0.9em;">➕ Add Another Person</button>
+                </div>
+                <div class="setting-item" id="finishBtnContainer" style="margin-top: 20px;">
+                    <button id="finishBtn" class="btn primary" style="width: 100%;">✅ Finish & Generate PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="imageSection" style="display: none;">
+            <h2>Crop Photo (3cm x 3.5cm)</h2>
+            <div class="crop-container">
+                <img id="imageToCrop" style="max-width: 100%;">
+            </div>
+            <div class="crop-controls">
+                <button id="cropBtn" class="btn success">✂️ Crop & Next Person</button>
+                <button id="skipBtn" class="btn secondary">⏭️ Skip</button>
+                <button id="resetBtn" class="btn danger">🔄 Reset</button>
+            </div>
+        </div>
+
+        <div id="actionSection" style="display: none;">
+            <h2>✅ PDF Generated!</h2>
+            <p>Photos arranged in 10cm x 14cm printable area (3 per row, each 3cm x 4cm).</p>
+            <div class="action-controls">
+                <button id="downloadBtn" class="btn primary">💾 Download PDF</button>
+                <button id="startOverBtn" class="btn secondary">🔄 Start New Sheet</button>
+            </div>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Main application scripts -->
+    <script src="script.js?v=22"></script>
+</body>
+</html>

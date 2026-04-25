@@ -1,0 +1,565 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Allow text selection for inputs */
+input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+/* Fallback for older browsers */
+.no-csstransforms .container {
+    border: 2px solid #ccc;
+}
+
+.no-flexbox .input-options,
+.no-flexbox .crop-controls,
+.no-flexbox .action-controls {
+    text-align: center;
+}
+
+.no-flexbox .input-options button,
+.no-flexbox .crop-controls button,
+.no-flexbox .action-controls button {
+    display: inline-block;
+    margin: 5px;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 10px;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+    min-height: calc(100vh - 20px);
+}
+
+header {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 40px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    font-weight: 300;
+}
+
+header p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+.input-section {
+    padding: 40px;
+    text-align: center;
+}
+
+.input-options {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn.secondary {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.btn.success {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.btn.danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+    color: white;
+}
+
+#cameraSection {
+    text-align: center;
+    padding: 20px;
+}
+
+#video {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+#imageSection {
+    padding: 20px;
+    text-align: center;
+    background: #000;
+    border-radius: 10px;
+    margin: 10px;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+}
+
+#imageSection h2 {
+    margin-bottom: 30px;
+    color: #333;
+    font-weight: 300;
+    font-size: 1.8em;
+}
+
+.crop-container {
+    width: auto; /* Will be set by JavaScript to match image */
+    height: auto; /* Will be set by JavaScript to match image */
+    max-width: 100%; /* Full width of parent */
+    max-height: 85vh; /* Max 85% of viewport height */
+    margin: 0 auto 30px;
+    border-radius: 15px;
+    overflow: visible;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    background: #f5f5f5;
+    position: relative;
+    display: inline-block;
+}
+
+/* Ensure image section allows full image display */
+#imageSection {
+    width: 100%;
+    overflow-x: auto; /* Allow horizontal scroll if image is wide */
+    padding: 20px;
+}
+
+.crop-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+#actionSection {
+    padding: 40px;
+    text-align: center;
+}
+
+#actionSection h2 {
+    margin-bottom: 20px;
+    color: #333;
+    font-weight: 300;
+    font-size: 1.8em;
+}
+
+#actionSection p {
+    margin-bottom: 30px;
+    color: #666;
+    font-size: 1.1em;
+}
+
+.action-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Settings Section */
+#settingsSection {
+    padding: 30px 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+#settingsSection h2 {
+    margin-bottom: 20px;
+    color: #333;
+    font-weight: 300;
+    font-size: 1.5em;
+    text-align: center;
+}
+
+.settings-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setting-item label {
+    font-weight: 600;
+    color: #555;
+    font-size: 0.95em;
+}
+
+.setting-select {
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.setting-select:focus {
+    outline: none;
+    border-color: #4facfe;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #4facfe;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+    color: white;
+    font-size: 1.2em;
+    font-weight: 300;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 5px;
+    }
+    
+    .container {
+        margin: 0;
+        border-radius: 10px;
+        min-height: calc(100vh - 10px);
+    }
+    
+    header {
+        padding: 15px 10px;
+    }
+    
+    header h1 {
+        font-size: 1.5em;
+        margin-bottom: 5px;
+        line-height: 1.2;
+    }
+    
+    header p {
+        font-size: 0.85em;
+        line-height: 1.3;
+    }
+    
+    .input-section, #imageSection, #actionSection {
+        padding: 10px;
+    }
+    
+    .input-options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 0 5px;
+    }
+    
+    .btn {
+        width: 100%;
+        max-width: none;
+        padding: 16px 20px;
+        font-size: 14px;
+        min-height: 48px;
+        touch-action: manipulation;
+        border-radius: 10px;
+    }
+    
+    .crop-container {
+        max-width: 100%;
+        margin: 0 auto 15px;
+        border-radius: 8px;
+    }
+    
+    #video {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+    
+    .loading-overlay {
+        padding: 15px;
+    }
+    
+    .loading-spinner {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .loading-overlay p {
+        font-size: 1em;
+        text-align: center;
+    }
+    
+    .crop-controls, .action-controls {
+        flex-direction: column;
+        gap: 10px;
+        padding: 0 5px;
+    }
+    
+    #imageSection {
+        padding: 10px 5px;
+        margin: 5px;
+    }
+    
+    #imageSection h2 {
+        font-size: 1.3em;
+        margin-bottom: 15px;
+    }
+    
+    #actionSection {
+        padding: 20px 10px;
+    }
+    
+    #actionSection h2 {
+        font-size: 1.4em;
+    }
+    
+    #actionSection p {
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 0;
+    }
+    
+    .container {
+        border-radius: 0;
+        margin: 0;
+        min-height: 100vh;
+    }
+    
+    header {
+        padding: 12px 8px;
+    }
+    
+    header h1 {
+        font-size: 1.3em;
+    }
+    
+    header p {
+        font-size: 0.8em;
+    }
+    
+    .input-section, #imageSection, #actionSection, #settingsSection {
+        padding: 8px;
+    }
+    
+    .btn {
+        padding: 14px 16px;
+        font-size: 13px;
+        min-height: 44px;
+        letter-spacing: 0.5px;
+    }
+    
+    .crop-container {
+        border-radius: 6px;
+    }
+    
+    #settingsSection h2 {
+        font-size: 1.2em;
+    }
+    
+    .settings-controls {
+        padding: 0 5px;
+    }
+    
+    .setting-select {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+}
+
+/* Touch-friendly adjustments */
+@media (hover: none) and (pointer: coarse) {
+    .btn:hover {
+        transform: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .btn:active {
+        transform: scale(0.96);
+    }
+    
+    /* Larger touch targets for mobile */
+    .cropper-point {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    
+    .cropper-line {
+        border-width: 2px !important;
+    }
+}
+
+/* Pulse animation for highlighting buttons */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(0,123,255,0.6);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 30px rgba(0,123,255,0.8);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(0,123,255,0.6);
+    }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .loading-spinner {
+        border-width: 3px;
+    }
+}
+
+.cropper-container {
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent;
+    direction: ltr;
+    font-size: 0;
+    line-height: 0;
+    position: relative;
+    touch-action: none;
+    user-select: none;
+}
+
+/* Ensure image shows at natural size */
+.cropper-wrap-box,
+.cropper-canvas,
+.cropper-canvas img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+}
+
+/* Ensure crop box is visible and properly sized */
+.cropper-crop-box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-shadow: 0 0 0 1px #4facfe;
+}
+
+/* Clean cropper look */
+.cropper-view-box {
+    outline: 3px solid #4facfe !important;
+    box-shadow: 0 0 0 1px rgba(79, 172, 254, 0.5);
+}
+
+.cropper-face {
+    background-color: transparent;
+}
+
+/* Ensure the image-to-crop element shows full image */
+#image-to-crop {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.cropper-point {
+    background-color: #4facfe !important;
+    width: 8px !important;
+    height: 8px !important;
+}
+
+.cropper-line {
+    background-color: rgba(79, 172, 254, 0.8) !important;
+}
+
+/* Clean modal effect */
+.cropper-modal {
+    background-color: #000;
+    opacity: 0.5;
+}
+
+/* Dashed border on crop box */
+.cropper-crop-box {
+    border: 2px dashed rgba(255, 255, 255, 0.8);
+}
